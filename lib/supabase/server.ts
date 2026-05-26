@@ -1,16 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
+// Optional: Keep createClient using SSR for authentication/session-aware routes
 export async function createClient() {
   const cookieStore = await cookies();
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('placeholder')) {
-    // If not configured, we'll return a dummy client or handle it in the fetching logic
-    console.warn('Supabase URL or Anon Key is missing or using placeholder values. Using mock data instead.');
-  }
 
   return createServerClient(
     supabaseUrl || 'https://placeholder.supabase.co',
@@ -34,7 +31,17 @@ export async function createClient() {
   );
 }
 
-// We will also export a helper to fetch courses with a mock fallback
+// Public client utilizing @supabase/supabase-js for robust public data queries without request-context/cookie issues
+export function getPublicClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  
+  return createSupabaseClient(
+    supabaseUrl || 'https://placeholder.supabase.co',
+    supabaseAnonKey || 'placeholder'
+  );
+}
+
 import { Course } from './types';
 
 export const MOCK_COURSES: Course[] = [
@@ -79,7 +86,9 @@ export async function getCourses(): Promise<{ data: Course[] | null; error: any;
   }
 
   try {
-    const supabase = await createClient();
+    // Connect using robust client to prevent Next.js headers/cookies errors in static pre-render phases
+    const supabase = getPublicClient();
+    
     // Simulate minor delay to show the skeleton loaders beautifully
     await new Promise((resolve) => setTimeout(resolve, 800));
     
@@ -90,6 +99,7 @@ export async function getCourses(): Promise<{ data: Course[] | null; error: any;
 
     if (error) {
       console.error('Supabase query error:', error);
+      // Fallback to mock data on table query failure
       return { data: MOCK_COURSES, error: error.message, isMock: true };
     }
 
