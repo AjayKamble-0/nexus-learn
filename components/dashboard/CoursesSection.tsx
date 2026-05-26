@@ -16,12 +16,12 @@ export default async function CoursesSection() {
           We were unable to connect to the database or retrieve the course dashboard content. 
           Error detail: {error || 'No course records found.'}
         </p>
-        <button 
-          className="px-4 py-2 bg-dark-hover border border-dark-border text-white text-xs rounded-lg hover:bg-dark-border/40 transition-colors"
-          onClick={() => {}} // A wrapper will reset the router
+        <a 
+          href="/"
+          className="px-4 py-2 bg-dark-hover border border-dark-border text-white text-xs rounded-lg hover:bg-dark-border/40 transition-colors inline-block"
         >
           Retry Connection
-        </button>
+        </a>
       </div>
     );
   }
